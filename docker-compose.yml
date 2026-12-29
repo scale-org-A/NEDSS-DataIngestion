@@ -75,7 +75,7 @@ services:
       - dataingestion
 
   debezium:
-    image: debezium/connect:2.4
+    image: debezium/connect:2.6
     hostname: debezium
     depends_on:
       - broker
