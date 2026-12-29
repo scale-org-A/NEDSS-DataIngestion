@@ -1,0 +1,39 @@
+spring:
+  batch:
+    jdbc:
+      initialize-schema: always
+  autoconfigure.exclude: org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+  datasource:
+    deduplication:
+      url: jdbc:sqlserver://localhost:2433;databaseName=deduplication;encrypt=true;trustServerCertificate=true;loginTimeout=3;
+      username: sa
+      password: fake.fake.fake.1234
+    nbs:
+      url: jdbc:sqlserver://localhost:2433;databaseName=NBS_ODSE;encrypt=true;trustServerCertificate=true;loginTimeout=3;
+      username: sa
+      password: fake.fake.fake.1234
+    mpi:
+      url: jdbc:sqlserver://localhost:2433;databaseName=mpi;encrypt=true;trustServerCertificate=true;loginTimeout=3;
+      username: sa
+      password: fake.fake.fake.1234
+
+nbs:
+  security:
+    tokenSecret: O5CaRj8zREImokS6sY9q9csloUnce0AB6TwO3mIyOHiIfydCwj+AYTYJdVUZrvTY/Ecs9irpPtVfqcl2qQWOCQ==
+    tokenIssuer: gov.cdc.nbs
+    tokenExpirationMillis: 1800000 # 30 minutes
+    oidc:
+      enabled: false
+    paths:
+      ignored: # routes that are excluded from security
+        - /v3/api-docs/**
+        - /swagger-ui/**
+        - /swagger-resources/**
+        - /match
+        - /health
+        - /login
+
+deduplication:
+  recordLinker.url: http://localhost:8070/api/record-linker
+  seed:
+    deduplicationInsertSize: 10 # how many records to insert into deduplication db at a time

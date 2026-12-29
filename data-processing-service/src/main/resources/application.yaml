@@ -1,0 +1,164 @@
+server:
+#  Designated PORT Is 8082
+  port: 8082
+  servlet:
+    context-path: /rti
+
+info:
+  app:
+    name: RTI
+    version: 1.0.0
+    description: Real Time Ingestion
+
+management:
+  info:
+    build:
+      enabled: true
+    java:
+      enabled: true
+  endpoint:
+    health:
+      show-details: always
+      roles: ADMIN
+  endpoints:
+    web:
+      base-path: /actuator
+      exposure:
+        include: "health,info"
+
+features:
+  modernizedMatching:
+    enabled: ${MODERNIZED_MATCHING_ENABLED:false}
+    url: ${MODERNIZED_MATCHING_URL}
+
+spring:
+#  main:
+#    web-application-type: none
+  application:
+    name: data-processing-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${DP_AUTH_URI:http://localhost:8100/realms/NBS}
+          jwk-set-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/certs
+  datasource:
+    hikari:
+      maximum-pool-size: ${HIKARI_POOL_SIZE:20}               # Increase for higher parallelism (adjust per CPU & DB limits)
+      minimum-idle: ${HIKARI_MINIMUM_IDLE:10}                  # Let unused connections be removed
+      idle-timeout: ${HIKARI_IDLE_TIMEOUT:60000}              # Close idle connections quickly (30s)
+      connection-timeout: ${HIKARI_CON_TIMEOUT:10000}         # Fail fast if no connection within 30s
+      max-lifetime: ${HIKARI_MAX_LIFETIME:900000}             # Retire connections after 5 minutes (avoid stale connections)
+      pool-name-odse: ${HIKARI_POOL_NAME_ODSE:HIKARI_POOL_DP_ODSE}
+      pool-name-msg: ${HIKARI_POOL_NAME_MSG:HIKARI_POOL_DP_MSG}
+      pool-name-srte: ${HIKARI_POOL_NAME_SRTE:HIKARI_POOL_DP_SRTE}
+      leak-detection-threshold: ${LEAK_DETECTION_THRESHOLD:15000}  # Log warnings if connection not returned in 20s (debug leaks)
+    driverClassName: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    username: ${NBS_DBUSER}
+    password: ${NBS_DBPASSWORD}
+    nbs:
+      url: jdbc:sqlserver://${NBS_DBSERVER};databaseName=${NBS_MSGOUTE_DB_NAME:NBS_MSGOUTE};encrypt=true;trustServerCertificate=true;
+    odse:
+      url: jdbc:sqlserver://${NBS_DBSERVER};databaseName=${NBS_ODSE_DB_NAME:NBS_ODSE};encrypt=true;trustServerCertificate=true;
+    srte:
+      url: jdbc:sqlserver://${NBS_DBSERVER};databaseName=${NBS_SRTE_DB_NAME:NBS_SRTE};encrypt=true;trustServerCertificate=true;
+  jpa:
+    properties:
+      hibernate:
+        format_sql: true
+    show-sql: true
+    hibernate:
+      ddl-auto: none
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVER:localhost:9092}
+    thread: ${KAFKA_THREAD:1}
+    max-poll-record: ${KAFKA_MAX_POLL_RECORD:1000}
+    group-id: data-processing-group-init
+    group-id-phc: data-processing-group-phc
+    group-id-lab: data-processing-group-lab
+    group-id-edx: data-processing-group-edx
+
+auth:
+  token-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/token
+  introspect-uri: ${spring.security.oauth2.resourceserver.jwt.issuer-uri}/protocol/openid-connect/token/introspect
+
+dp-server:
+  host: ${DP_SERVER_HOST:localhost:8082}
+
+kafka:
+  topic:
+    elr_unprocessed: dp_elr_unprocessed
+    elr_reprocessing_locking: dp_elr_reprocess_locking
+    elr_reprocessing_data_integrity: dp_elr_reprocess_data_integrity
+    elr_health_case: dp_elr_processing_public_health_case
+    elr_handle_lab: dp_elr_processing_handle_lab
+    elr_nnd: dp_elr_handle_nnd
+    elr_edx_log: dp_elr_edx_log
+    elr_action_tracker: dp_elr_action_tracker
+nbs:
+  user: ${NBS_AUTH_USER:superuser}
+  data:
+    hiv_program_areas: ${HIV_PROG_AREA:}
+
+service:
+  timezone: ${SERVICE_TZ:UTC}
+
+logging:
+  level:
+    root: WARN
+    # Retain INFO logs for your own class
+    gov.cdc.dataprocessing: INFO
+    gov.cdc.dataprocessing.service.implementation.manager.ManagerService: DEBUG
+    # Kafka internals
+    org.apache.kafka: WARN
+    # JPA / Hibernate
+    org.hibernate: WARN
+    org.springframework.orm.jpa: WARN
+    org.springframework.transaction: WARN
+    # HikariCP
+    com.zaxxer.hikari: WARN
+    # Spring Data JPA repositories
+    org.springframework.data.jpa.repository: WARN
+#    org.springframework.retry: DEBUG
+    # JDBC (optional)
+#    org.springframework.jdbc.core: WARN
+#    org.hibernate.SQL: DEBUG
+#    org.hibernate.type.descriptor.sql: TRACE
+#    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+
+
+feature:
+  thread-enabled: ${THREAD_FLAG:true}
+  thread-pool-size: ${THREAD_POOL_SIZE:10}
+  thread-batch-size: ${THREAD_BATCH_SIZE:50}
+processor:
+  delay_ms: ${PROCESSOR_DELAY:10000}
+uid:
+  pool_size: ${UID_POOL_SIZE:5000}
+  min_pool_size: ${UID_MIN_POOL_SIZE:1000}
+  use_store_proc: ${UID_USE_STORE_PROC:true}
+
+nedss:
+  nbs-state-code: ${NBS_STATE_CODE:13}
+
+---
+spring:
+  config:
+    activate:
+      on-profile: default
+  springdoc:
+    api-docs:
+      enabled: false
+    swagger-ui:
+      enabled: false
+
+---
+spring:
+  config:
+    activate:
+      on-profile: dev
+  springdoc:
+    api-docs:
+      enabled: true
+    swagger-ui:
+      enabled: true
