@@ -239,7 +239,7 @@ dependencies {
   implementation 'io.netty:netty-codec-http2:4.1.136.Final'
 
   // Transitive Apache httpcomponents dependencies for vulnerability fixes
-  implementation 'org.apache.httpcomponents.core5:httpcore5:5.4.3'    // CVE-2026-54399
+  implementation 'org.apache.httpcomponents.core5:httpcore5:5.5.1'    // CVE-2026-54399
   implementation 'org.apache.httpcomponents.core5:httpcore5-h2:5.4.3' // CVE-2026-54428
 
   // Lombok annotations
